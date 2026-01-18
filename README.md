@@ -21,6 +21,7 @@ You skim, you mark, you move lines around. Paper Highlighter keeps your selectio
 ## Features ⚡
 
 - Highlight any selection with one command.
+- Pick a color in the sidebar picker and keep multiple highlight colors in one file.
 - Highlights track inserts and deletes in the file.
 - Remove highlights from a selection or cursor location.
 - Stored per-workspace in `.vscode/paper-highlighter.json`.
@@ -38,6 +39,7 @@ To remove:
 ## Commands ⌨️
 
 - `paperHighlighter.highlight` - Highlight Selection
+- `paperHighlighter.highlightWithColor` - Open Sidebar Color Picker
 - `paperHighlighter.removeHighlight` - Remove Highlight
 
 ## Install 🧩
@@ -48,6 +50,15 @@ This repository is a VS Code extension. Use `pnpm install`, then `pnpm run compi
 
 - Highlights are stored as character offsets and updated on text changes.
 - If a highlight becomes empty after edits, it is removed automatically.
+
+## Settings 🎨
+
+- `paperHighlighter.defaultColor` - Default highlight color.
+- `paperHighlighter.colors` - Color list used by the pick-color command.
+
+## Sidebar 🧰
+
+Open the Paper Highlighter sidebar (Activity Bar) and use the view to pick a color and highlight the current selection with one click. The context-menu color command opens this sidebar.
 
 ## License 📄
 

@@ -20,6 +20,10 @@
         "title": "Highlight Selection"
       },
       {
+        "command": "paperHighlighter.highlightWithColor",
+        "title": "Highlight Selection (Pick Color)"
+      },
+      {
         "command": "paperHighlighter.removeHighlight",
         "title": "Remove Highlight"
       }
@@ -32,11 +36,58 @@
           "group": "navigation"
         },
         {
+          "command": "paperHighlighter.highlightWithColor",
+          "when": "editorHasSelection",
+          "group": "navigation"
+        },
+        {
           "command": "paperHighlighter.removeHighlight",
           "when": "editorHasSelection",
           "group": "navigation"
         }
       ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "paperHighlighter",
+          "title": "Paper Highlighter",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "paperHighlighter": [
+        {
+          "id": "paperHighlighter.sidebar",
+          "name": "Paper Highlighter",
+          "type": "webview"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Paper Highlighter",
+      "properties": {
+        "paperHighlighter.defaultColor": {
+          "type": "string",
+          "default": "rgba(255,255,0,0.4)",
+          "description": "Default highlight color."
+        },
+        "paperHighlighter.colors": {
+          "type": "array",
+          "default": [
+            "rgba(255,255,0,0.4)",
+            "rgba(0,200,255,0.35)",
+            "rgba(255,140,0,0.35)",
+            "rgba(0,220,120,0.35)",
+            "rgba(255,105,180,0.35)"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Color list used by the pick-color command."
+        }
+      }
     }
   },
   "scripts": {
