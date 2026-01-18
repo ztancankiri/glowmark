@@ -1,0 +1,54 @@
+# Paper Highlighter ✍️🟨
+
+Sticky highlights for VS Code that stay put as your file evolves.
+
+<p align="center">
+  <img alt="Paper Highlighter banner" src="https://capsule-render.vercel.app/api?type=waving&color=FFE86E&height=170&section=header&text=Paper%20Highlighter&fontSize=42&fontColor=111111&animation=fadeIn" />
+</p>
+
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=paper-highlighter">
+    <img alt="VS Code Marketplace" src="https://img.shields.io/badge/VS%20Code-Extension-007ACC?logo=visualstudiocode&logoColor=white" />
+  </a>
+  <img alt="Build" src="https://img.shields.io/badge/build-webpack-1f425f" />
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-00a86b" />
+</p>
+
+## Why this? 🧠
+
+You skim, you mark, you move lines around. Paper Highlighter keeps your selections highlighted even after edits, so your notes don't drift.
+
+## Features ⚡
+
+- Highlight any selection with one command.
+- Highlights track inserts and deletes in the file.
+- Remove highlights from a selection or cursor location.
+- Stored per-workspace in `.vscode/paper-highlighter.json`.
+
+## Quick Start 🚀
+
+1. Select some text.
+2. Run `Highlight Selection`.
+3. Edit freely; highlights stick.
+
+To remove:
+
+- Select the highlighted region (or place the cursor inside it) and run `Remove Highlight`.
+
+## Commands ⌨️
+
+- `paperHighlighter.highlight` - Highlight Selection
+- `paperHighlighter.removeHighlight` - Remove Highlight
+
+## Install 🧩
+
+This repository is a VS Code extension. Use `pnpm install`, then `pnpm run compile`, and launch the extension in the VS Code extension host.
+
+## Notes 📝
+
+- Highlights are stored as character offsets and updated on text changes.
+- If a highlight becomes empty after edits, it is removed automatically.
+
+## License 📄
+
+MIT
