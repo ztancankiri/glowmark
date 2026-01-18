@@ -193,16 +193,16 @@ export class ServerSync {
     serverUrl: string;
     projectId: string;
     pollIntervalMs: number;
-  }) {
+  }): Promise<boolean> {
     if (!nextConfig.serverUrl) {
-      return;
+      return false;
     }
     const pollIntervalMs = Math.max(1000, Math.floor(nextConfig.pollIntervalMs));
     let projectId = nextConfig.projectId;
     if (!projectId) {
       const newId = await registerProject(nextConfig.serverUrl);
       if (!isNonEmptyString(newId)) {
-        return;
+        return false;
       }
       projectId = newId;
     }
@@ -213,6 +213,7 @@ export class ServerSync {
     };
     writeConfig(this.config);
     this.startPolling();
+    return true;
   }
 
   private startPolling() {

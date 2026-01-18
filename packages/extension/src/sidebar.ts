@@ -59,26 +59,44 @@ function buildSidebarHtml(
         flex-direction: column;
         gap: 6px;
       }
-      .note label {
-        font-size: 12px;
-        color: #111;
-        background: #fff;
+      .note-editor {
+        display: grid;
+        grid-template-columns: 36px 1fr;
         border: 1px solid #ddd;
         border-radius: 6px;
-        padding: 4px 6px;
-        width: fit-content;
+        overflow: hidden;
+        background: #fff;
+        height: 210px;
+        margin-bottom: 10px;
+      }
+      .note-gutter {
+        background: #f3f3f3;
+        color: #555;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        line-height: 18px;
+        padding: 6px 4px;
+        text-align: right;
+        user-select: none;
+        overflow: hidden;
+      }
+      .note-gutter div {
+        height: 18px;
       }
       .note textarea {
         width: 100%;
         box-sizing: border-box;
-        min-height: 60px;
-        resize: vertical;
-        padding: 6px 8px;
-        border-radius: 6px;
-        border: 1px solid #ddd;
+        height: 100%;
+        resize: none;
+        padding: 8px 8px 12px;
+        border: none;
         font-size: 12px;
         background: #fff;
         color: #111;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        line-height: 18px;
+        outline: none;
+        overflow-y: auto;
       }
       .row {
         display: flex;
@@ -165,8 +183,10 @@ function buildSidebarHtml(
         </div>
         <div class="swatches">${swatches}</div>
         <div class="note">
-          <label for="note">Note</label>
-          <textarea id="note" placeholder="Optional note..."></textarea>
+          <div class="note-editor">
+            <div id="noteGutter" class="note-gutter"></div>
+            <textarea id="note" placeholder="Optional note..."></textarea>
+          </div>
         </div>
         <button id="apply">Highlight Selection</button>
       </div>
@@ -195,21 +215,32 @@ function buildSidebarHtml(
       const value = document.getElementById("value");
       const apply = document.getElementById("apply");
       const note = document.getElementById("note");
+      const noteGutter = document.getElementById("noteGutter");
       const serverUrl = document.getElementById("serverUrl");
       const projectId = document.getElementById("projectId");
       const poll = document.getElementById("poll");
       const saveConfig = document.getElementById("saveConfig");
       const toggleConfig = document.getElementById("toggleConfig");
       const configFields = document.getElementById("configFields");
-      let configOpen = true;
+      let configOpen = false;
       const swatches = document.querySelectorAll(".swatch");
 
       function updateValue() {
         value.textContent = colorInput.value;
       }
 
+      function updateLineNumbers() {
+        const lines = note.value.split("\\n").length || 1;
+        let html = "";
+        for (let i = 1; i <= lines; i += 1) {
+          html += "<div>" + i + "</div>";
+        }
+        noteGutter.innerHTML = html;
+      }
+
       colorInput.addEventListener("input", updateValue);
       updateValue();
+      updateLineNumbers();
 
       swatches.forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -229,6 +260,22 @@ function buildSidebarHtml(
         });
       });
 
+      note.addEventListener("input", updateLineNumbers);
+      note.addEventListener("scroll", () => {
+        noteGutter.scrollTop = note.scrollTop;
+      });
+      note.addEventListener("keydown", (event) => {
+        if (event.key === "Tab") {
+          event.preventDefault();
+          const start = note.selectionStart;
+          const end = note.selectionEnd;
+          const value = note.value;
+          const indent = "    ";
+          note.value = value.substring(0, start) + indent + value.substring(end);
+          note.selectionStart = note.selectionEnd = start + indent.length;
+          updateLineNumbers();
+        }
+      });
       saveConfig.addEventListener("click", () => {
         const pollValue = Number(poll.value);
         vscode.postMessage({
@@ -245,10 +292,14 @@ function buildSidebarHtml(
         toggleConfig.textContent = configOpen ? "Hide Config" : "Show Config";
       });
 
+      configFields.style.display = "none";
+      toggleConfig.textContent = "Show Config";
+
       window.addEventListener("message", (event) => {
         const msg = event.data;
         if (msg?.type === "note") {
           note.value = msg.note || "";
+          updateLineNumbers();
         }
       });
     </script>

@@ -86,7 +86,12 @@ export function activate(ctx: vscode.ExtensionContext) {
   const sidebarProvider = new SidebarColorPickerProvider(
     apply,
     (store) => serverSync.push(store),
-    (cfg) => serverSync.setConfig(cfg),
+    async (cfg) => {
+      const ok = await serverSync.setConfig(cfg);
+      if (ok) {
+        sidebarProvider.refresh();
+      }
+    },
     () => serverSync.getConfig(),
   );
   serverSync = new ServerSync(applyAll, () => {
