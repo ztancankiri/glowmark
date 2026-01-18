@@ -1,11 +1,24 @@
 import * as vscode from "vscode";
 
+type ServerSettings = {
+  defaultColor: string;
+  colors: string[];
+};
+
+let serverSettings: ServerSettings | null = null;
+
+export function setServerSettings(settings: ServerSettings) {
+  serverSettings = settings;
+}
+
 export function getDefaultColor(): string {
+  if (serverSettings?.defaultColor) return serverSettings.defaultColor;
   const cfg = vscode.workspace.getConfiguration("paperHighlighter");
   return cfg.get<string>("defaultColor", "rgba(255,255,0,0.4)");
 }
 
 export function getColorOptions(): string[] {
+  if (serverSettings?.colors?.length) return serverSettings.colors;
   const cfg = vscode.workspace.getConfiguration("paperHighlighter");
   return cfg.get<string[]>("colors", [
     "rgba(255,255,0,0.4)",

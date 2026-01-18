@@ -55,10 +55,15 @@ From the repo root, run `pnpm install`, then `pnpm -C packages/extension run com
 
 - `paperHighlighter.defaultColor` - Default highlight color.
 - `paperHighlighter.colors` - Color list used by the pick-color command.
+- `paperHighlighter.serverUrl` - Server URL for collaborative highlights.
 
 ## Sidebar 🧰
 
 Open the Paper Highlighter sidebar (Activity Bar) and use the view to pick a color and highlight the current selection with one click. The context-menu color command opens this sidebar.
+
+## Collaboration Server 🌐
+
+When `paperHighlighter.serverUrl` is set, the extension looks for `.vscode/paper-highlighter.server.json`. If it does not exist, it registers a new project on the server and writes the ID. If it exists, the extension pulls highlights from the server on startup.
 
 ## License 📄
 

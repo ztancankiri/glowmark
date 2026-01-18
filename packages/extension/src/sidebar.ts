@@ -8,8 +8,15 @@ import {
   rgbaToHex,
 } from "./colors";
 import { keyOf, load, save } from "./store";
+import type { Store } from "./types";
 
-function buildSidebarHtml(defaultHex: string, palette: string[]): string {
+function buildSidebarHtml(
+  defaultHex: string,
+  palette: string[],
+  pollIntervalMs: number,
+  serverUrl: string,
+  projectId: string,
+): string {
   const swatches = palette
     .map(
       (hex) =>
@@ -27,6 +34,20 @@ function buildSidebarHtml(defaultHex: string, palette: string[]): string {
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         padding: 12px;
         color: #111;
+        margin: 0;
+        min-height: 100vh;
+        box-sizing: border-box;
+        overflow: hidden;
+      }
+      .container {
+        height: calc(100vh - 24px);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .content {
+        overflow: auto;
+        padding-bottom: 6px;
       }
       .row {
         display: flex;
@@ -57,6 +78,9 @@ function buildSidebarHtml(defaultHex: string, palette: string[]): string {
         cursor: pointer;
         font-weight: 600;
       }
+      #toggleConfig {
+        margin-bottom: 8px;
+      }
       #value {
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         font-size: 12px;
@@ -66,20 +90,82 @@ function buildSidebarHtml(defaultHex: string, palette: string[]): string {
         background: #fff;
         color: #111;
       }
+      .config {
+        margin-top: auto;
+        padding-top: 10px;
+        padding-bottom: 8px;
+        border-top: 1px solid #e6e6e6;
+        background: inherit;
+      }
+      .config-row {
+        display: grid;
+        grid-template-columns: 90px 1fr;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .config label {
+        font-size: 12px;
+        color: #111;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 4px 6px;
+        text-align: left;
+      }
+      .config input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 6px 8px;
+        border-radius: 6px;
+        border: 1px solid #ddd;
+        font-size: 12px;
+        background: #fff;
+        color: #111;
+      }
     </style>
   </head>
   <body>
-    <div class="row">
-      <input id="color" type="color" value="${defaultHex}" />
-      <span id="value">${defaultHex}</span>
+    <div class="container">
+      <div class="content">
+        <div class="row">
+          <input id="color" type="color" value="${defaultHex}" />
+          <span id="value">${defaultHex}</span>
+        </div>
+        <div class="swatches">${swatches}</div>
+        <button id="apply">Highlight Selection</button>
+      </div>
+      <div class="config">
+        <button id="toggleConfig" type="button">Hide Config</button>
+        <div id="configFields">
+          <div class="config-row">
+            <label for="serverUrl">Server URL</label>
+            <input id="serverUrl" type="text" value="${serverUrl}" />
+          </div>
+          <div class="config-row">
+            <label for="projectId">Project ID</label>
+            <input id="projectId" type="text" value="${projectId}" />
+          </div>
+          <div class="config-row">
+            <label for="poll">Poll (ms)</label>
+            <input id="poll" type="number" min="1000" step="500" value="${pollIntervalMs}" />
+          </div>
+          <button id="saveConfig">Save Config</button>
+        </div>
+      </div>
     </div>
-    <div class="swatches">${swatches}</div>
-    <button id="apply">Highlight Selection</button>
     <script>
       const vscode = acquireVsCodeApi();
       const colorInput = document.getElementById("color");
       const value = document.getElementById("value");
       const apply = document.getElementById("apply");
+      const serverUrl = document.getElementById("serverUrl");
+      const projectId = document.getElementById("projectId");
+      const poll = document.getElementById("poll");
+      const saveConfig = document.getElementById("saveConfig");
+      const toggleConfig = document.getElementById("toggleConfig");
+      const configFields = document.getElementById("configFields");
+      let configOpen = true;
       const swatches = document.querySelectorAll(".swatch");
 
       function updateValue() {
@@ -102,6 +188,22 @@ function buildSidebarHtml(defaultHex: string, palette: string[]): string {
       apply.addEventListener("click", () => {
         vscode.postMessage({ type: "apply", color: colorInput.value });
       });
+
+      saveConfig.addEventListener("click", () => {
+        const pollValue = Number(poll.value);
+        vscode.postMessage({
+          type: "config",
+          serverUrl: serverUrl.value,
+          projectId: projectId.value,
+          pollIntervalMs: pollValue
+        });
+      });
+
+      toggleConfig.addEventListener("click", () => {
+        configOpen = !configOpen;
+        configFields.style.display = configOpen ? "block" : "none";
+        toggleConfig.textContent = configOpen ? "Hide Config" : "Show Config";
+      });
     </script>
   </body>
 </html>`;
@@ -113,23 +215,68 @@ export class SidebarColorPickerProvider implements vscode.WebviewViewProvider {
 
   constructor(
     private readonly applyEditor: (editor: vscode.TextEditor) => void,
+    private readonly onStoreUpdated?: (store: Store) => void,
+    private readonly onConfigChanged?: (cfg: {
+      serverUrl: string;
+      projectId: string;
+      pollIntervalMs: number;
+    }) => void,
+    private readonly getConfig?: () => {
+      serverUrl: string;
+      projectId: string;
+      pollIntervalMs: number;
+    },
   ) {}
 
   resolveWebviewView(webviewView: vscode.WebviewView) {
     this.view = webviewView;
     webviewView.webview.options = { enableScripts: true };
+    this.render();
 
+    webviewView.webview.onDidReceiveMessage((msg) => {
+      if (msg?.type === "apply" && typeof msg.color === "string") {
+        this.applyHighlight(msg.color);
+        return;
+      }
+      if (
+        msg?.type === "config" &&
+        typeof msg.serverUrl === "string" &&
+        typeof msg.projectId === "string" &&
+        typeof msg.pollIntervalMs === "number"
+      ) {
+        if (this.onConfigChanged) {
+          this.onConfigChanged({
+            serverUrl: msg.serverUrl,
+            projectId: msg.projectId,
+            pollIntervalMs: msg.pollIntervalMs,
+          });
+        }
+      }
+    });
+  }
+
+  refresh() {
+    if (!this.view) return;
+    this.render();
+  }
+
+  private render() {
+    if (!this.view) return;
     const defaultColor = getDefaultColor();
     const defaultHex = rgbaToHex(defaultColor) ?? "#ffff00";
     const palette = getColorOptions()
       .map((c) => rgbaToHex(c))
       .filter((c): c is string => Boolean(c));
-    webviewView.webview.html = buildSidebarHtml(defaultHex, palette);
-
-    webviewView.webview.onDidReceiveMessage((msg) => {
-      if (msg?.type !== "apply" || typeof msg.color !== "string") return;
-      this.applyHighlight(msg.color);
-    });
+    const config = this.getConfig
+      ? this.getConfig()
+      : { serverUrl: "", projectId: "", pollIntervalMs: 5000 };
+    this.view.webview.html = buildSidebarHtml(
+      defaultHex,
+      palette,
+      config.pollIntervalMs,
+      config.serverUrl,
+      config.projectId,
+    );
   }
 
   reveal() {
@@ -158,6 +305,7 @@ export class SidebarColorPickerProvider implements vscode.WebviewViewProvider {
       color,
     });
     save(store);
+    if (this.onStoreUpdated) this.onStoreUpdated(store);
     this.applyEditor(ed);
   }
 }

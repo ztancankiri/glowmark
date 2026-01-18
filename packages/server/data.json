@@ -1,0 +1,56 @@
+{
+  "projects": {
+    "85f029fe-262d-45b2-ac53-72ddb6a7e786": {
+      "id": "85f029fe-262d-45b2-ac53-72ddb6a7e786",
+      "highlights": {
+        "hello.txt": [
+          {
+            "startOffset": 741,
+            "endOffset": 768,
+            "color": "rgba(0,220,120,0.4)"
+          },
+          {
+            "startOffset": 3366,
+            "endOffset": 3411,
+            "color": "rgba(0,200,255,0.4)"
+          },
+          {
+            "startOffset": 2026,
+            "endOffset": 2035,
+            "color": "rgba(255,255,0,0.4)"
+          },
+          {
+            "startOffset": 908,
+            "endOffset": 939,
+            "color": "rgba(255,255,0,0.4)"
+          },
+          {
+            "startOffset": 1265,
+            "endOffset": 1290,
+            "color": "rgba(255,105,180,0.4)"
+          },
+          {
+            "startOffset": 2384,
+            "endOffset": 2415,
+            "color": "rgba(255,140,0,0.4)"
+          },
+          {
+            "startOffset": 2613,
+            "endOffset": 2647,
+            "color": "rgba(255,255,0,0.4)"
+          }
+        ]
+      },
+      "settings": {
+        "defaultColor": "rgba(255,255,0,0.4)",
+        "colors": [
+          "rgba(255,255,0,0.4)",
+          "rgba(0,200,255,0.35)",
+          "rgba(255,140,0,0.35)",
+          "rgba(0,220,120,0.35)",
+          "rgba(255,105,180,0.35)"
+        ]
+      }
+    }
+  }
+}

@@ -6,6 +6,12 @@
   "scripts": {
     "build:extension": "pnpm --filter paper-highlighter run compile",
     "watch:extension": "pnpm --filter paper-highlighter run watch",
-    "lint:extension": "pnpm --filter paper-highlighter run lint"
+    "lint:extension": "pnpm --filter paper-highlighter run lint",
+    "watch": "pnpm -C packages/extension run watch",
+    "watch-tests": "pnpm -C packages/extension run watch-tests",
+    "compile": "pnpm -C packages/extension run compile",
+    "server:build": "pnpm -C packages/server run build",
+    "server:start": "pnpm -C packages/server run start",
+    "server:dev": "pnpm -C packages/server run dev"
   }
 }

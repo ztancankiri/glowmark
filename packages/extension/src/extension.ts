@@ -8,6 +8,7 @@ import {
   overlapsSelection,
 } from "./highlights";
 import { keyOf, load, save } from "./store";
+import { ServerSync } from "./serverSync";
 import { SidebarColorPickerProvider } from "./sidebar";
 import type { OffsetHighlight } from "./types";
 
@@ -56,7 +57,9 @@ export function activate(ctx: vscode.ExtensionContext) {
       editor.setDecorations(getDeco(color), ranges);
     });
     decoByColor.forEach((deco, color) => {
-      if (!byColor.has(color)) editor.setDecorations(deco, []);
+      if (!byColor.has(color)) {
+        editor.setDecorations(deco, []);
+      }
     });
   }
 
@@ -64,7 +67,17 @@ export function activate(ctx: vscode.ExtensionContext) {
     vscode.window.visibleTextEditors.forEach(apply);
   }
 
-  const sidebarProvider = new SidebarColorPickerProvider(apply);
+  let serverSync: ServerSync;
+  const sidebarProvider = new SidebarColorPickerProvider(
+    apply,
+    (store) => serverSync.push(store),
+    (cfg) => serverSync.setConfig(cfg),
+    () => serverSync.getConfig(),
+  );
+  serverSync = new ServerSync(applyAll, () => {
+    sidebarProvider.refresh();
+  });
+
   ctx.subscriptions.push(
     vscode.window.registerWebviewViewProvider(
       SidebarColorPickerProvider.viewType,
@@ -75,7 +88,9 @@ export function activate(ctx: vscode.ExtensionContext) {
   ctx.subscriptions.push(
     vscode.commands.registerCommand("paperHighlighter.highlight", () => {
       const ed = vscode.window.activeTextEditor;
-      if (!ed || ed.selection.isEmpty) return;
+      if (!ed || ed.selection.isEmpty) {
+        return;
+      }
 
       const store = load();
       const key = keyOf(ed.document.uri);
@@ -86,6 +101,7 @@ export function activate(ctx: vscode.ExtensionContext) {
         color: getDefaultColor(),
       });
       save(store);
+      void serverSync.push(store);
       apply(ed);
     }),
     vscode.commands.registerCommand(
@@ -96,12 +112,16 @@ export function activate(ctx: vscode.ExtensionContext) {
     ),
     vscode.commands.registerCommand("paperHighlighter.removeHighlight", () => {
       const ed = vscode.window.activeTextEditor;
-      if (!ed) return;
+      if (!ed) {
+        return;
+      }
 
       const store = load();
       const key = keyOf(ed.document.uri);
       const list = store[key];
-      if (!list || list.length === 0) return;
+      if (!list || list.length === 0) {
+        return;
+      }
 
       const normalized = normalizeHighlights(
         ed.document,
@@ -116,6 +136,7 @@ export function activate(ctx: vscode.ExtensionContext) {
 
       store[key] = filtered;
       save(store);
+      void serverSync.push(store);
       apply(ed);
     }),
 
@@ -124,7 +145,9 @@ export function activate(ctx: vscode.ExtensionContext) {
         const key = keyOf(event.document.uri);
         const store = load();
         let list = store[key];
-        if (!list || list.length === 0) return;
+        if (!list || list.length === 0) {
+          return;
+        }
 
         let normalized: OffsetHighlight[] = normalizeHighlights(
           event.document,
@@ -139,16 +162,22 @@ export function activate(ctx: vscode.ExtensionContext) {
 
         store[key] = normalized;
         save(store);
+        void serverSync.push(store);
         applyAll();
       }),
 
-    vscode.window.onDidChangeActiveTextEditor((e) => e && apply(e)),
+    vscode.window.onDidChangeActiveTextEditor((e) => {
+      if (e) {
+        apply(e);
+      }
+    }),
     vscode.window.onDidChangeVisibleTextEditors(applyAll),
     vscode.workspace.onDidOpenTextDocument((doc) => {
       vscode.window.showTextDocument(doc, { preview: false }).then(apply);
     }),
   );
 
+  void serverSync.init();
   setTimeout(applyAll, 0);
 }
 
