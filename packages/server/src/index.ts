@@ -8,6 +8,7 @@ type Highlight = {
   startOffset: number;
   endOffset: number;
   color: string;
+  note?: string;
 };
 
 type Store = Record<string, Highlight[]>;

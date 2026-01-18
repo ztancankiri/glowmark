@@ -19,6 +19,7 @@ export function applyChangeToHighlight(
       startOffset: hStart + delta,
       endOffset: hEnd + delta,
       color: h.color,
+      note: h.note,
     };
   }
 
@@ -31,6 +32,7 @@ export function applyChangeToHighlight(
     startOffset: newStart,
     endOffset: newEnd,
     color: h.color,
+    note: h.note,
   };
 }
 
@@ -50,6 +52,7 @@ export function normalizeHighlights(
         startOffset: (h as OffsetHighlight).startOffset,
         endOffset: (h as OffsetHighlight).endOffset,
         color,
+        note: (h as OffsetHighlight).note,
       };
     }
     const startOffset = doc.offsetAt(
@@ -77,4 +80,11 @@ export function overlapsSelection(
     return h.startOffset <= start && start < h.endOffset;
   }
   return h.startOffset < end && start < h.endOffset;
+}
+
+export function findHighlightAtOffset(
+  list: OffsetHighlight[],
+  offset: number,
+): OffsetHighlight | undefined {
+  return list.find((h) => h.startOffset <= offset && offset < h.endOffset);
 }

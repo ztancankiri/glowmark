@@ -12,6 +12,7 @@ export interface OffsetHighlight {
   startOffset: number;
   endOffset: number;
   color: string;
+  note?: string;
 }
 
 export type Highlight = LegacyHighlight | OffsetHighlight;

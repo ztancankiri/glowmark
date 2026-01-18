@@ -7,6 +7,11 @@ import {
   hexToRgba,
   rgbaToHex,
 } from "./colors";
+import {
+  findHighlightAtOffset,
+  normalizeHighlights,
+  overlapsSelection,
+} from "./highlights";
 import { keyOf, load, save } from "./store";
 import type { Store } from "./types";
 
@@ -48,6 +53,32 @@ function buildSidebarHtml(
       .content {
         overflow: auto;
         padding-bottom: 6px;
+      }
+      .note {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .note label {
+        font-size: 12px;
+        color: #111;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 4px 6px;
+        width: fit-content;
+      }
+      .note textarea {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 60px;
+        resize: vertical;
+        padding: 6px 8px;
+        border-radius: 6px;
+        border: 1px solid #ddd;
+        font-size: 12px;
+        background: #fff;
+        color: #111;
       }
       .row {
         display: flex;
@@ -133,6 +164,10 @@ function buildSidebarHtml(
           <span id="value">${defaultHex}</span>
         </div>
         <div class="swatches">${swatches}</div>
+        <div class="note">
+          <label for="note">Note</label>
+          <textarea id="note" placeholder="Optional note..."></textarea>
+        </div>
         <button id="apply">Highlight Selection</button>
       </div>
       <div class="config">
@@ -159,6 +194,7 @@ function buildSidebarHtml(
       const colorInput = document.getElementById("color");
       const value = document.getElementById("value");
       const apply = document.getElementById("apply");
+      const note = document.getElementById("note");
       const serverUrl = document.getElementById("serverUrl");
       const projectId = document.getElementById("projectId");
       const poll = document.getElementById("poll");
@@ -186,7 +222,11 @@ function buildSidebarHtml(
       });
 
       apply.addEventListener("click", () => {
-        vscode.postMessage({ type: "apply", color: colorInput.value });
+        vscode.postMessage({
+          type: "apply",
+          color: colorInput.value,
+          note: note.value
+        });
       });
 
       saveConfig.addEventListener("click", () => {
@@ -203,6 +243,13 @@ function buildSidebarHtml(
         configOpen = !configOpen;
         configFields.style.display = configOpen ? "block" : "none";
         toggleConfig.textContent = configOpen ? "Hide Config" : "Show Config";
+      });
+
+      window.addEventListener("message", (event) => {
+        const msg = event.data;
+        if (msg?.type === "note") {
+          note.value = msg.note || "";
+        }
       });
     </script>
   </body>
@@ -235,7 +282,9 @@ export class SidebarColorPickerProvider implements vscode.WebviewViewProvider {
 
     webviewView.webview.onDidReceiveMessage((msg) => {
       if (msg?.type === "apply" && typeof msg.color === "string") {
-        this.applyHighlight(msg.color);
+        const note =
+          typeof msg.note === "string" ? msg.note : "";
+        this.applyHighlight(msg.color, note);
         return;
       }
       if (
@@ -258,6 +307,11 @@ export class SidebarColorPickerProvider implements vscode.WebviewViewProvider {
   refresh() {
     if (!this.view) return;
     this.render();
+  }
+
+  updateNote(note: string) {
+    if (!this.view) return;
+    this.view.webview.postMessage({ type: "note", note });
   }
 
   private render() {
@@ -289,21 +343,64 @@ export class SidebarColorPickerProvider implements vscode.WebviewViewProvider {
     );
   }
 
-  private applyHighlight(hex: string) {
+  private applyHighlight(hex: string, note: string) {
     const ed = vscode.window.activeTextEditor;
-    if (!ed || ed.selection.isEmpty) return;
+    if (!ed) {
+      return;
+    }
 
     const defaultAlpha = alphaFromColor(getDefaultColor()) ?? 0.4;
     const color = hexToRgba(hex, defaultAlpha);
 
     const store = load();
     const key = keyOf(ed.document.uri);
-    store[key] ??= [];
-    store[key].push({
-      startOffset: ed.document.offsetAt(ed.selection.start),
-      endOffset: ed.document.offsetAt(ed.selection.end),
-      color,
-    });
+    const trimmedNote = note.trim();
+    const list = store[key] ?? [];
+    const normalized = normalizeHighlights(
+      ed.document,
+      list,
+      getDefaultColor(),
+    );
+    const setNote = (h: { note?: string }) => {
+      if (trimmedNote) {
+        h.note = trimmedNote;
+      } else {
+        delete h.note;
+      }
+    };
+
+    if (ed.selection.isEmpty) {
+      const offset = ed.document.offsetAt(ed.selection.active);
+      const hit = findHighlightAtOffset(normalized, offset);
+      if (!hit) {
+        return;
+      }
+      hit.color = color;
+      setNote(hit);
+      store[key] = normalized;
+      save(store);
+      if (this.onStoreUpdated) this.onStoreUpdated(store);
+      this.applyEditor(ed);
+      return;
+    }
+
+    const startOffset = ed.document.offsetAt(ed.selection.start);
+    const endOffset = ed.document.offsetAt(ed.selection.end);
+    const hit = normalized.find((h) =>
+      overlapsSelection(h, startOffset, endOffset),
+    );
+    if (hit) {
+      hit.color = color;
+      setNote(hit);
+    } else {
+      normalized.push({
+        startOffset,
+        endOffset,
+        color,
+        note: trimmedNote || undefined,
+      });
+    }
+    store[key] = normalized;
     save(store);
     if (this.onStoreUpdated) this.onStoreUpdated(store);
     this.applyEditor(ed);

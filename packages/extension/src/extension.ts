@@ -3,6 +3,7 @@ import * as vscode from "vscode";
 import { getDefaultColor } from "./colors";
 import {
   applyChangeToHighlight,
+  findHighlightAtOffset,
   isLegacyHighlight,
   normalizeHighlights,
   overlapsSelection,
@@ -65,6 +66,20 @@ export function activate(ctx: vscode.ExtensionContext) {
 
   function applyAll() {
     vscode.window.visibleTextEditors.forEach(apply);
+  }
+
+  function updateSidebarNote(editor: vscode.TextEditor) {
+    const store = load();
+    const key = keyOf(editor.document.uri);
+    const hs = store[key] ?? [];
+    const normalized = normalizeHighlights(
+      editor.document,
+      hs,
+      getDefaultColor(),
+    );
+    const offset = editor.document.offsetAt(editor.selection.active);
+    const hit = findHighlightAtOffset(normalized, offset);
+    sidebarProvider.updateNote(hit?.note ?? "");
   }
 
   let serverSync: ServerSync;
@@ -169,7 +184,11 @@ export function activate(ctx: vscode.ExtensionContext) {
     vscode.window.onDidChangeActiveTextEditor((e) => {
       if (e) {
         apply(e);
+        updateSidebarNote(e);
       }
+    }),
+    vscode.window.onDidChangeTextEditorSelection((e) => {
+      updateSidebarNote(e.textEditor);
     }),
     vscode.window.onDidChangeVisibleTextEditors(applyAll),
     vscode.workspace.onDidOpenTextDocument((doc) => {
