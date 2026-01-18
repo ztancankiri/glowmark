@@ -1,12 +1,12 @@
 {
-  "name": "paper-highlighter-workspace",
+  "name": "glowmark-workspace",
   "private": true,
   "version": "0.0.0",
   "packageManager": "pnpm@10.14.0",
   "scripts": {
-    "build:extension": "pnpm --filter paper-highlighter run compile",
-    "watch:extension": "pnpm --filter paper-highlighter run watch",
-    "lint:extension": "pnpm --filter paper-highlighter run lint",
+    "build:extension": "pnpm --filter glowmark run compile",
+    "watch:extension": "pnpm --filter glowmark run watch",
+    "lint:extension": "pnpm --filter glowmark run lint",
     "watch": "pnpm -C packages/extension run watch",
     "watch-tests": "pnpm -C packages/extension run watch-tests",
     "compile": "pnpm -C packages/extension run compile",

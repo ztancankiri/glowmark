@@ -7,7 +7,8 @@
           {
             "startOffset": 741,
             "endOffset": 768,
-            "color": "rgba(0,220,120,0.4)"
+            "color": "rgba(255,255,0,0.4)",
+            "note": "Test"
           },
           {
             "startOffset": 3366,
@@ -22,12 +23,14 @@
           {
             "startOffset": 908,
             "endOffset": 939,
-            "color": "rgba(255,255,0,0.4)"
+            "color": "rgba(255,255,0,0.4)",
+            "note": "Hello"
           },
           {
             "startOffset": 1265,
             "endOffset": 1290,
-            "color": "rgba(255,105,180,0.4)"
+            "color": "rgba(255,140,0,0.4)",
+            "note": "Deneme"
           },
           {
             "startOffset": 2384,
@@ -38,6 +41,20 @@
             "startOffset": 2613,
             "endOffset": 2647,
             "color": "rgba(255,255,0,0.4)"
+          },
+          {
+            "startOffset": 1536,
+            "endOffset": 1565,
+            "color": "rgba(0,220,120,0.4)",
+            "note": "asdasdasd\n    \nsdasd\n    asd\n        asd"
+          }
+        ],
+        "deneme/test.txt": [
+          {
+            "startOffset": 2594,
+            "endOffset": 2611,
+            "color": "rgba(255,255,0,0.4)",
+            "note": "hello"
           }
         ]
       },

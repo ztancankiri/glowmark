@@ -1,6 +1,6 @@
 {
-  "name": "paper-highlighter",
-  "displayName": "paper-highlighter",
+  "name": "glowmark",
+  "displayName": "GlowMark",
   "description": "",
   "version": "0.0.1",
   "engines": {
@@ -16,32 +16,32 @@
   "contributes": {
     "commands": [
       {
-        "command": "paperHighlighter.highlight",
+        "command": "glowMark.highlight",
         "title": "Highlight Selection"
       },
       {
-        "command": "paperHighlighter.highlightWithColor",
+        "command": "glowMark.highlightWithColor",
         "title": "Highlight Selection (Pick Color)"
       },
       {
-        "command": "paperHighlighter.removeHighlight",
+        "command": "glowMark.removeHighlight",
         "title": "Remove Highlight"
       }
     ],
     "menus": {
       "editor/context": [
         {
-          "command": "paperHighlighter.highlight",
+          "command": "glowMark.highlight",
           "when": "editorHasSelection",
           "group": "navigation"
         },
         {
-          "command": "paperHighlighter.highlightWithColor",
+          "command": "glowMark.highlightWithColor",
           "when": "editorHasSelection",
           "group": "navigation"
         },
         {
-          "command": "paperHighlighter.removeHighlight",
+          "command": "glowMark.removeHighlight",
           "when": "editorHasSelection",
           "group": "navigation"
         }
@@ -50,30 +50,30 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "paperHighlighter",
-          "title": "Paper Highlighter",
+          "id": "glowMark",
+          "title": "GlowMark",
           "icon": "media/icon.svg"
         }
       ]
     },
     "views": {
-      "paperHighlighter": [
+      "glowMark": [
         {
-          "id": "paperHighlighter.sidebar",
-          "name": "Paper Highlighter",
+          "id": "glowMark.sidebar",
+          "name": "GlowMark",
           "type": "webview"
         }
       ]
     },
     "configuration": {
-      "title": "Paper Highlighter",
+      "title": "GlowMark",
       "properties": {
-        "paperHighlighter.defaultColor": {
+        "glowMark.defaultColor": {
           "type": "string",
           "default": "rgba(255,255,0,0.4)",
           "description": "Default highlight color."
         },
-        "paperHighlighter.colors": {
+        "glowMark.colors": {
           "type": "array",
           "default": [
             "rgba(255,255,0,0.4)",
@@ -87,7 +87,7 @@
           },
           "description": "Color list used by the pick-color command."
         },
-        "paperHighlighter.serverUrl": {
+        "glowMark.serverUrl": {
           "type": "string",
           "default": "http://localhost:4000",
           "description": "Server URL for collaborative highlights."

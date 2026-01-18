@@ -155,5 +155,5 @@ app.put("/projects/:id/settings", (req, res) => {
 
 const port = Number(process.env.PORT ?? 4000);
 app.listen(port, () => {
-  console.log(`[paper-highlighter] server listening on ${port}`);
+  console.log(`[glowmark] server listening on ${port}`);
 });

@@ -106,7 +106,7 @@ export function activate(ctx: vscode.ExtensionContext) {
   );
 
   ctx.subscriptions.push(
-    vscode.commands.registerCommand("paperHighlighter.highlight", () => {
+    vscode.commands.registerCommand("glowMark.highlight", () => {
       const ed = vscode.window.activeTextEditor;
       if (!ed || ed.selection.isEmpty) {
         return;
@@ -125,12 +125,12 @@ export function activate(ctx: vscode.ExtensionContext) {
       apply(ed);
     }),
     vscode.commands.registerCommand(
-      "paperHighlighter.highlightWithColor",
+      "glowMark.highlightWithColor",
       () => {
         sidebarProvider.reveal();
       },
     ),
-    vscode.commands.registerCommand("paperHighlighter.removeHighlight", () => {
+    vscode.commands.registerCommand("glowMark.removeHighlight", () => {
       const ed = vscode.window.activeTextEditor;
       if (!ed) {
         return;

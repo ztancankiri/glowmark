@@ -1,4 +1,4 @@
-# Paper Highlighter Monorepo
+# GlowMark Monorepo
 
 This repository is organized as a monorepo with separate packages for the VS Code extension and the upcoming collaboration server.
 

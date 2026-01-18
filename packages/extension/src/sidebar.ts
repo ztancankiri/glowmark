@@ -33,7 +33,7 @@ function buildSidebarHtml(
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Paper Highlighter</title>
+    <title>GlowMark</title>
     <style>
       body {
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -308,7 +308,7 @@ function buildSidebarHtml(
 }
 
 export class SidebarColorPickerProvider implements vscode.WebviewViewProvider {
-  static readonly viewType = "paperHighlighter.sidebar";
+  static readonly viewType = "glowMark.sidebar";
   private view?: vscode.WebviewView;
 
   constructor(
@@ -390,7 +390,7 @@ export class SidebarColorPickerProvider implements vscode.WebviewViewProvider {
       return;
     }
     void vscode.commands.executeCommand(
-      "workbench.view.extension.paperHighlighter",
+      "workbench.view.extension.glowMark",
     );
   }
 

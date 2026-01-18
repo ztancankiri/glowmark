@@ -13,13 +13,13 @@ export function setServerSettings(settings: ServerSettings) {
 
 export function getDefaultColor(): string {
   if (serverSettings?.defaultColor) return serverSettings.defaultColor;
-  const cfg = vscode.workspace.getConfiguration("paperHighlighter");
+  const cfg = vscode.workspace.getConfiguration("glowMark");
   return cfg.get<string>("defaultColor", "rgba(255,255,0,0.4)");
 }
 
 export function getColorOptions(): string[] {
   if (serverSettings?.colors?.length) return serverSettings.colors;
-  const cfg = vscode.workspace.getConfiguration("paperHighlighter");
+  const cfg = vscode.workspace.getConfiguration("glowMark");
   return cfg.get<string[]>("colors", [
     "rgba(255,255,0,0.4)",
     "rgba(0,200,255,0.35)",

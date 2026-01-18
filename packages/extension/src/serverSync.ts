@@ -12,7 +12,7 @@ type ServerConfig = {
   pollIntervalMs: number;
 };
 
-const CONFIG_FILE = "paper-highlighter.server.json";
+const CONFIG_FILE = "glowmark.server.json";
 
 function workspaceRoot(): string | null {
   const ws = vscode.workspace.workspaceFolders;
@@ -63,7 +63,7 @@ function writeConfig(cfg: ServerConfig) {
 }
 
 function getServerUrlSetting(): string {
-  const cfg = vscode.workspace.getConfiguration("paperHighlighter");
+  const cfg = vscode.workspace.getConfiguration("glowMark");
   return cfg.get<string>("serverUrl", "http://localhost:4000");
 }
 
