@@ -1,0 +1,118 @@
+{
+  "name": "paper-highlighter",
+  "displayName": "paper-highlighter",
+  "description": "",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.108.1"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "paperHighlighter.highlight",
+        "title": "Highlight Selection"
+      },
+      {
+        "command": "paperHighlighter.highlightWithColor",
+        "title": "Highlight Selection (Pick Color)"
+      },
+      {
+        "command": "paperHighlighter.removeHighlight",
+        "title": "Remove Highlight"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "paperHighlighter.highlight",
+          "when": "editorHasSelection",
+          "group": "navigation"
+        },
+        {
+          "command": "paperHighlighter.highlightWithColor",
+          "when": "editorHasSelection",
+          "group": "navigation"
+        },
+        {
+          "command": "paperHighlighter.removeHighlight",
+          "when": "editorHasSelection",
+          "group": "navigation"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "paperHighlighter",
+          "title": "Paper Highlighter",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "paperHighlighter": [
+        {
+          "id": "paperHighlighter.sidebar",
+          "name": "Paper Highlighter",
+          "type": "webview"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Paper Highlighter",
+      "properties": {
+        "paperHighlighter.defaultColor": {
+          "type": "string",
+          "default": "rgba(255,255,0,0.4)",
+          "description": "Default highlight color."
+        },
+        "paperHighlighter.colors": {
+          "type": "array",
+          "default": [
+            "rgba(255,255,0,0.4)",
+            "rgba(0,200,255,0.35)",
+            "rgba(255,140,0,0.35)",
+            "rgba(0,220,120,0.35)",
+            "rgba(255,105,180,0.35)"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Color list used by the pick-color command."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "pnpm run package",
+    "compile": "webpack",
+    "watch": "webpack --watch",
+    "package": "webpack --mode production --devtool hidden-source-map",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "pnpm run compile-tests && pnpm run compile && pnpm run lint",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.108.1",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "22.x",
+    "typescript-eslint": "^8.52.0",
+    "eslint": "^9.39.2",
+    "typescript": "^5.9.3",
+    "ts-loader": "^9.5.4",
+    "webpack": "^5.104.1",
+    "webpack-cli": "^6.0.1",
+    "@vscode/test-cli": "^0.0.12",
+    "@vscode/test-electron": "^2.5.2"
+  },
+  "packageManager": "pnpm@10.14.0+sha512.ad27a79641b49c3e481a16a805baa71817a04bbe06a38d17e60e2eaee83f6a146c6a688125f5792e48dd5ba30e7da52a5cda4c3992b9ccf333f9ce223af84748"
+}
